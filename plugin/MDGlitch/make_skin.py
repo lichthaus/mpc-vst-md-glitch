@@ -46,11 +46,11 @@ W, H = 1280, 628
 
 # Frame counts: must match MDGlitch.cpp (kMeterFrames, kBufferFrames, kDiscFrames, 256 characters).
 METER_FRAMES, BUFFER_FRAMES, DISC_FRAMES = 17, 11, 24
-# ASSIGN page (Q-Link matrix) off since 0.2.3: on the Key 37 (MPC 3.10.1.12) the MenuOverlay list is blank and the
-# picker grid's Label captions did not draw either. The plugin keeps the slot parameters (ids are permanent), so the
-# page can return once the MPC can show lists (the user expects a newer SDK). While it is off, the Q-Links map straight
-# to the controls in the 0.1 banks.
-SHOW_ASSIGN = False
+# ASSIGN page (Q-Link matrix): off in 0.2.3-0.2.5 because the picker grid's captions did not draw on the Key 37. Back
+# in 0.3.0 with MPC Plugin SDK 1.2: the captions were under the grid's opaque button pictures; they now sit over the
+# buttons with an invisible hit button on top (gen_ui.hit_button), and every caption is bound to a valid handle.
+# With SHOW_ASSIGN False the Q-Links map straight to the controls in the 0.1 banks.
+SHOW_ASSIGN = True
 QLINK_BANKS = [["Bitrate", "Gens", "Bandwidth", "Mix"], ["Skip", "Loop", "Mute", "Jump"],
                ["Drift", "Wander", "Bit Err", "Corrupt"], ["Volume", "Block", "Stereo", "Freeze"]]
 SLOTS = 16  # Q-Link slots (MDGlitch.cpp kSlots); parameters "Q1 Dest", "Q1 Min", "Q1 Max", "Q1", ...
@@ -410,7 +410,10 @@ def slot_entries(ctl, x, y, style, index):
         for ci, (choice, sx) in enumerate(zip(ctl.param.choices, xs)):
             out.append(G.entry("%s seg %d" % (ctl.param.name, ci), "Label",
                                G.label_data("Text", style["text"], 22.0, "horizontallyCentred verticallyCentred", choice),
-                               rect(x + sx, y + 54, width, 40), "No", "Hide", "Always"))
+                               rect(x + sx, y + 54, width, 40), "No", "Hide", "Always", remap=[("Data", ctl.param.handle)]))
+        for ci, sx in enumerate(xs[:len(ctl.param.choices)]):   # SDK 1.2: a caption over a button eats its taps
+            out.append(G.hit_button("%s hit %d" % (ctl.param.name, ci), ci, len(ctl.param.choices),
+                                    rect(x + sx, y + 54, width, 40), remap=[("Data", ctl.param.handle)], show_invalid="Hide"))
     return out
 
 
@@ -519,14 +522,16 @@ def assign_defs(style):
     focus = lambda w, h: G.entry("focus", "Focus", G.focus_data(style["accent"]), rect(0, 0, w, h), "No", "Show", "WhenFocussed")
     px, py, pw, ph = PICK_BOX
     caps, btns = [], []
-    for i, name in enumerate(TARGETS):   # captions first, buttons on top (a Label on top eats the tap)
+    hits = []
+    for i, name in enumerate(TARGETS):   # buttons, then captions (the opaque button pictures hid them), then hit buttons
         c, r = PICK_AT[i]
         b = rect(COL_X[c] - px, PICK_Y[r] - py, SLOT_W, PICK_H)
         caps.append(G.entry("cap %d" % i, "Label", G.label_data("Text", style["text"], 24.0, "horizontallyCentred verticallyCentred", name),
                             b, "No", "Show", "Always"))
         btns.append(G.entry("pick %d" % i, "Button", G.button_data(PREFIX + "_pick_on.png", PREFIX + "_pick_off.png", i, len(TARGETS)),
                             b, "No", "Show", "Always"))
-    grid = fixed_component(caps + btns)
+        hits.append(G.hit_button("hit %d" % i, i, len(TARGETS), b))
+    grid = fixed_component(btns + caps + hits)
     _, _, vw, vh = VALUE_BOX
     bar = G.obj(("version", 2), ("sliderType", "ColourBar"), ("direction", "Horizontal"), ("backgroundColour", argb(VFD_OFF)),
                 ("outlineColour", "ff3a3c44"), ("valueColour", argb(VFD_ON)), ("isBipolar", False), ("handleName", "Data"))
@@ -792,6 +797,8 @@ def main():
 
     for img in sorted(G.referenced_images(tui, set())):
         src = os.path.join(kit_dir, img)
+        if img == G.HIT_IMAGE and not os.path.isfile(src):
+            src = os.path.join(os.path.dirname(SDK_TOOLS), "ui-kit", "mpc-red", img)
         if not os.path.isfile(os.path.join(OUT, img)) and os.path.isfile(src):
             shutil.copy2(src, os.path.join(OUT, img))
     with open(os.path.join(OUT, "TUI.json"), "w", encoding="utf-8", newline="\n") as f:
