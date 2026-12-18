@@ -474,6 +474,9 @@ PICK_COLS = [("CODEC", VFD_ON), ("DISC", AMBER), ("LINK", VIOLET), ("OUTPUT", GR
 PICK_SUBS = [(3, 3, "KEYS", BUMP_ON), (2, 4, "NO CONTROL", DIM)]
 PICK_BOX = (COL_X[0], PICK_Y[0], COL_X[3] + SLOT_W - COL_X[0], PICK_Y[4] + PICK_H - PICK_Y[0])
 DONE_BOX = (COL_X[3], 540, SLOT_W, PICK_H)
+# The slot number sits at the top right: the MPC draws its Q-Link badge over the top-left corner of the
+# active bank's column (any of the four), which hid a title at the left.
+TITLE_BOX = (COL_X[3] + 160, 4, SLOT_W - 160, 44)
 
 
 def pick_button(path, w, h, on, caption=None):
@@ -504,6 +507,7 @@ def pick_background(path):
         v = random.randint(-3, 3)
         d.line([(0, y), (W, y)], fill=(PANEL[0] + v, PANEL[1] + v, PANEL[2] + v + 1))
     d.text((112, 12), "choose what this Q-Link drives", font=font(SANS, 22), fill=MUTED)
+    d.text((TITLE_BOX[0] - 96, 16), "EDITING", font=font(SANS, 19, index=1), fill=MUTED)
     for c, (title, colour) in enumerate(PICK_COLS):
         x = COL_X[c]
         d.text((x + 4, PICK_Y[0] - 40), title, font=font(SANS, 19, index=1), fill=colour)
@@ -576,7 +580,7 @@ def assign_children(by, style):
     for k in range(SLOTS):
         showing = ["IndexedEnabling/%d/%d/%s" % (k + 1, n, edit.handle)]
         kids.append(G.entry("Q%d title" % (k + 1), "Label", G.label_data("Text", argb(VFD_ON), 34.0, "left verticallyCentred", "Q%d" % (k + 1)),
-                            rect(COL_X[0] + 2, 4, 90, 44), "No", "Hide", "Always", remap=[("Data", edit.handle)], invalidating=showing))
+                            rect(*TITLE_BOX), "No", "Hide", "Always", remap=[("Data", edit.handle)], invalidating=showing))
         kids.append(G.entry("Q%d grid" % (k + 1), PREFIX + "PickGrid", one, rect(*PICK_BOX), "No", "Hide", "Always",
                             remap=[("Data", by("Q%d Dest" % (k + 1)).handle)], invalidating=showing))
     kids.append(G.entry("done", "Button", G.button_data(PREFIX + "_done.png", PREFIX + "_done.png", 0, n), rect(*DONE_BOX),
@@ -662,7 +666,7 @@ def preview_assign(path, dest_names):
 def preview_pick(path, slot, chosen):
     img = Image.open(os.path.join(OUT, PREFIX + "_pick_bg.png")).convert("RGBA")
     d = ImageDraw.Draw(img)
-    d.text((COL_X[0] + 4, 8), "Q%d" % (slot + 1), font=font(SANS, 32, index=1), fill=VFD_ON)
+    d.text((TITLE_BOX[0] + 2, 8), "Q%d" % (slot + 1), font=font(SANS, 32, index=1), fill=VFD_ON)
     on = Image.open(os.path.join(OUT, PREFIX + "_pick_on.png")).convert("RGBA")
     off = Image.open(os.path.join(OUT, PREFIX + "_pick_off.png")).convert("RGBA")
     for i, name in enumerate(TARGETS):

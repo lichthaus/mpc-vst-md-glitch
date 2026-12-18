@@ -146,6 +146,10 @@ page and in Program mode). 0.1 had CODEC / DISC / LINK list pages from ui.json; 
 make_skin.py draws all three pages.
 0.2.3: ASSIGN hidden (on the Key 37, MPC 3.10.1.12, the MPC drew neither its list overlay nor the picker's captions); the Q-Links map
 straight to the controls again. The matrix parameters stay for when it returns.
+0.3.0: ASSIGN back, built with MPC Plugin SDK 1.2. The picker's captions had been drawn under the buttons'
+opaque pictures; they now go over the buttons, with the SDK's invisible hit buttons on top to take the taps.
+The EDIT page's Block and Stereo captions are bound to their switch (an unbound Label draws nothing). The
+picker's slot number sits at the top right, clear of the badge the MPC draws on the active Q-Link bank.
 Seven built-in programs: Clean SP, LP2 Daily, LP4 Watery, Dubbed To Death, Bumpy Bus Ride, Bad Optical
 Cable, Dying Deck.
 

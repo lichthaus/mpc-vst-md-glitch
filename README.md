@@ -18,8 +18,10 @@ VST2 built with Akai's MPC Plugin Builder SDK, for Gen1 (armv7) and Gen2 (aarch6
 code written for this plugin (see [docs/DESIGN.md](docs/DESIGN.md)); there is no third-party code, ROM or
 sample data. MIT licence.
 
-**Status: 0.2.5, stable release.**
-- Tested on an MPC Live II (Gen1, 0.2.5) and an MPC Key 37 (Gen2, MPC OS 3.10.1.12, 0.2.5).
+**Status: 0.3.0 pre-release** (0.2.5 is the stable release).
+- 0.3.0 is built with MPC Plugin SDK 1.2 and adds the ASSIGN page. It is tested on an MPC Key 37 (Gen2, MPC OS
+  3.10.1.12); the Live II test is still to come.
+- 0.2.5 is tested on an MPC Live II (Gen1) and an MPC Key 37 (Gen2, MPC OS 3.10.1.12).
 - On the Live II, 0.2.5 takes about half the CPU of 0.2.4, so every Gens setting is usable. Gens 6-8 add
   enough latency to be felt when playing live (see below).
 
@@ -52,7 +54,11 @@ sample data. MIT licence.
   - **OUTPUT:** Mix and Volume.
   - **KEYS:** Bump (each switch-on fires one shock burst) and Freeze (hold-loop).
 
-Q-Links are banked by column:
+- **ASSIGN:** the 16 Q-Link slots, one bank per column, top to bottom. Each slot shows what it drives, its
+  value (drag the bar) and its MIN and MAX. Tap a slot's name for a grid of every control, pick one, then tap
+  DONE. The hardware Q-Links turn the slots on every page and in Program mode.
+
+Q-Links are banked by column. The default slots are:
 
 | Bank | Q-Links |
 |---|---|
