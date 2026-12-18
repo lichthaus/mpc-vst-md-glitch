@@ -9,6 +9,14 @@ removed (`gh release edit v0.2.5 --prerelease=false --latest`), so the catalogue
 Owner, 2026-11-27: "ready for release". Catalogue PR https://github.com/open-mpc/mpc-vst-plugins/pull/1219 merged
 2026-11-27 (by sd88me, with the 0.2.5 entry), so no new PR is needed.
 
+0.3.0 (2026-12-17): built with MPC Plugin SDK 1.2; the ASSIGN page (Q-Link matrix) is back.
+- **Device test:** the owner checked the ASSIGN page on the MPC Key 37 (Gen2, 3.10.1.12): the picker's captions draw and
+  assignments work. The libraries in both zips are byte-identical to that build; only the picker's slot number moved
+  afterwards. Not yet tried on the Live II, so it goes out as a GitHub pre-release (the catalogue's beta channel)
+  and becomes stable after a Live II check (`gh release edit v0.3.0 --prerelease=false --latest`).
+- **Packaging:** `release/release.sh 0.3.0` with the catalogue tools at 36c5f761; `catalog_check.py --catalog`: 0 warnings
+  each. No catalogue PR is needed.
+
 0.2.5 (2026-11-26): Gen1 CPU work (about half the CPU on the Live II; codec output bit-identical to 0.2.4).
 - **Device test:** the owner played it on the MPC Live II (Gen1, 3.10.1), and the bench and NEON tests ran there
   (docs/DESIGN.md). The armv7 library in the zip is byte-identical to the tested one. The owner also installed the
